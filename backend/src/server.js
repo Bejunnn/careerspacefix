@@ -56,18 +56,22 @@ app.use((err, req, res, next) => {
 });
 
 // --- Start ---
-app.listen(PORT, (error) => {
-  if (error) {
-    console.error(
-      error.code === 'EADDRINUSE'
-        ? `Port ${PORT} sudah dipakai proses lain.`
-        : error
-    );
-    process.exit(1);
-  }
-  console.log(`careerspace. API berjalan di http://localhost:${PORT}`);
-  console.log(`CORS origin: ${CORS_ORIGIN}`);
-  if (!isSupabaseConfigured) {
-    console.warn('Peringatan: Supabase belum dikonfigurasi (lihat .env.example).');
-  }
-});
+if (require.main === module) {
+  app.listen(PORT, (error) => {
+    if (error) {
+      console.error(
+        error.code === 'EADDRINUSE'
+          ? `Port ${PORT} sudah dipakai proses lain.`
+          : error
+      );
+      process.exit(1);
+    }
+    console.log(`careerspace. API berjalan di http://localhost:${PORT}`);
+    console.log(`CORS origin: ${CORS_ORIGIN}`);
+    if (!isSupabaseConfigured) {
+      console.warn('Peringatan: Supabase belum dikonfigurasi (lihat .env.example).');
+    }
+  });
+}
+
+module.exports = app;
