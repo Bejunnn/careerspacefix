@@ -1,19 +1,46 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { estimateSalary, LEVELS, LOCATIONS, POSITIONS } from '../../lib/salary';
+import { useFetch } from '../../hooks/useFetch';
+import { estimateSalary, groupByTitle, LEVELS, LOCATIONS, POSITIONS } from '../../lib/salary';
 import { withQuery } from '../../lib/url';
 import { focusRing, inputClass } from '../ui';
 
-const rupiah = (value) => `Rp ${value} jt`;
+const rupiah = (value) => `Rp ${value.toLocaleString('id-ID')} jt`;
 
 export default function SalaryCalculator() {
   const navigate = useNavigate();
-  const [position, setPosition] = useState(POSITIONS[0]);
+  const [position, setPosition] = useState('');
+  const { data, error, loading, reload } = useFetch('/jobs'); // hanya lowongan aktif
   const [levelId, setLevelId] = useState('mid');
   const [location, setLocation] = useState(LOCATIONS[0].label);
 
   const level = LEVELS.find((item) => item.id === levelId);
-  const { min, mid, max } = estimateSalary(position, levelId, location);
+  const allJobs = Array.isArray(data) ? data : [];
+  const groups = groupByTitle(allJobs);
+  const options = groups.length ? groups.map((group) => group.title) : POSITIONS;
+  const selectedPosition = options.includes(position) ? position : options[0];
+  const matches = groups.find((group) => group.title === selectedPosition)?.jobs ?? [];
+  const { min, mid, max, source, withSalary } = estimateSalary({
+    position: selectedPosition,
+    matches,
+    allJobs,
+    levelId,
+    locationLabel: location,
+  });
+  const fallbackNote = {
+    table: 'angka contoh, bukan data lowongan',
+    market: 'rata-rata semua lowongan aktif',
+    default: 'angka contoh, bukan data lowongan',
+  }[source];
+
+  let basis;
+  if (error) basis = 'Data lowongan gagal dimuat. Menampilkan angka contoh.';
+  else if (!groups.length) basis = 'Belum ada lowongan aktif. Menampilkan angka contoh.';
+  else if (!withSalary) basis = `${matches.length} lowongan aktif belum mencantumkan gaji. Memakai ${fallbackNote}.`;
+  else {
+    basis = `Berdasarkan ${matches.length} lowongan aktif terbaru`;
+    if (withSalary < matches.length) basis += ` (${withSalary} mencantumkan gaji)`;
+  }
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -26,10 +53,27 @@ export default function SalaryCalculator() {
         <div className="mt-5 space-y-5">
           <label className="block">
             <span className="mb-1.5 block text-sm font-semibold">Posisi / Bidang</span>
-            <select value={position} onChange={(e) => setPosition(e.target.value)} className={inputClass}>
-              {POSITIONS.map((item) => <option key={item}>{item}</option>)}
+            <select
+              value={loading ? '' : selectedPosition}
+              onChange={(e) => setPosition(e.target.value)}
+              disabled={loading}
+              className={inputClass}
+            >
+              {loading ? (
+                <option value="">Memuat lowongan…</option>
+              ) : (
+                options.map((item) => <option key={item}>{item}</option>)
+              )}
             </select>
           </label>
+          {error && !loading && (
+            <p role="alert" className="!mt-2 text-xs text-secondary">
+              Lowongan gagal dimuat.{' '}
+              <button type="button" onClick={reload} className="font-semibold text-[#2554e8] underline">
+                Coba lagi
+              </button>
+            </p>
+          )}
 
           <fieldset>
             <legend className="mb-1.5 text-sm font-semibold">Tingkat Pengalaman</legend>
@@ -70,21 +114,22 @@ export default function SalaryCalculator() {
 
       <section aria-label="Hasil estimasi" className="rounded-2xl bg-[#0f172a] p-5 text-white sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Referensi Pasar 2026</p>
-        <h2 className="mt-2 text-2xl font-bold">{position}</h2>
+        <h2 className="mt-2 text-2xl font-bold">{loading ? 'Memuat data…' : selectedPosition}</h2>
         <p className="mt-1 text-sm text-slate-300">{level.label} · {location}</p>
 
         <div aria-live="polite" aria-atomic="true">
           <p className="mt-8 text-sm text-slate-400">Estimasi nilai tengah per bulan</p>
-          <p className="num mt-1 text-4xl font-bold text-[#34d399] sm:text-5xl">{rupiah(mid)}</p>
+          <p className="num mt-1 text-4xl font-bold text-[#34d399] sm:text-5xl">{loading ? '…' : rupiah(mid)}</p>
 
           <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-white/10 pt-5">
             {[['Batas bawah', min], ['Batas atas', max]].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-xs text-slate-400">{label}</dt>
-                <dd className="num mt-1 text-lg font-semibold">{rupiah(value)}</dd>
+                <dd className="num mt-1 text-lg font-semibold">{loading ? '…' : rupiah(value)}</dd>
               </div>
             ))}
           </dl>
+          {!loading && <p className="mt-4 text-sm text-slate-300">{basis}</p>}
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-slate-400">
@@ -94,7 +139,8 @@ export default function SalaryCalculator() {
 
         <button
           type="button"
-          onClick={() => navigate(withQuery('/lowongan', { q: position }))}
+          onClick={() => navigate(withQuery('/lowongan', { q: selectedPosition }))}
+          disabled={loading}
           className={`mt-5 flex h-11 w-full items-center justify-center rounded-xl bg-[#2554e8] text-sm font-semibold text-white transition-colors hover:bg-[#1d44c4] ${focusRing} focus-visible:outline-white`}
         >
           Lihat Lowongan Terkait →

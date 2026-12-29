@@ -1,15 +1,14 @@
 import { useRef, useState } from 'react';
-import { Calculator, Compass, FileText, MessageSquare } from 'lucide-react';
+import { Calculator, FileText } from 'lucide-react';
 import FloatingTabPill from '../components/FloatingTabPill';
 import SalaryCalculator from '../components/tools/SalaryCalculator';
+import CvBuilder from '../components/tools/CvBuilder';
 import { focusRing } from '../components/ui';
 
 // Isi `content` saat komponen tab lain sudah siap
 const TABS = [
   { id: 'gaji', label: 'Kalkulator Gaji', icon: Calculator, content: <SalaryCalculator /> },
-  { id: 'cv', label: 'CV Builder ATS', icon: FileText },
-  { id: 'wawancara', label: 'Simulasi Wawancara', icon: MessageSquare },
-  { id: 'minat', label: 'Tes Minat & Bakat', icon: Compass },
+  { id: 'cv', label: 'CV Builder ATS', icon: FileText, content: <CvBuilder /> },
 ];
 
 export default function ToolsPage() {
@@ -36,8 +35,7 @@ export default function ToolsPage() {
       <header>
         <h1 className="text-2xl font-extrabold sm:text-3xl">Tools Persiapan Karier</h1>
         <p className="mt-2 max-w-2xl text-secondary">
-          Perangkat kerja interaktif untuk menyiapkan CV yang bersih, melatih jawaban wawancara, dan mengukur kisaran
-          kompensasi yang wajar sebelum melamar.
+          Perkirakan penghasilan bersih dan susun CV yang mudah dibaca sistem sebelum melamar.
         </p>
       </header>
 

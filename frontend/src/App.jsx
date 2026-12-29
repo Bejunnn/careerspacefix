@@ -10,10 +10,7 @@ import CandidateProfilePage from './pages/CandidateProfilePage';
 import JobsPage from './pages/JobsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
 import ToolsPage from './pages/ToolsPage';
-
-const PAGES = [
-  { path: 'tips-karir', title: 'Tips Karir', description: 'Artikel dan panduan karier.' },
-];
+import TipsKarirPage from './pages/TipsKarirPage';
 
 export default function App() {
   return (
@@ -36,9 +33,7 @@ export default function App() {
           <Route path="login" element={<LoginPage key="login" />} />
           <Route path="register" element={<RegisterPage key="register" />} />
           <Route path="daftar" element={<Navigate to="/register" replace />} />
-          {PAGES.map(({ path, ...page }) => (
-            <Route key={path} path={path} element={<PlaceholderPage {...page} />} />
-          ))}
+          <Route path="tips-karir" element={<TipsKarirPage />} />
           <Route
             path="*"
             element={

@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Brain, Calculator, FileText, MessagesSquare } from 'lucide-react';
+import { Calculator, FileText } from 'lucide-react';
 import { focusRing } from './ui';
 
 const TOOLS = [
-  { icon: FileText, name: 'CV Builder ATS', note: 'Susun CV yang mudah dibaca sistem' },
-  { icon: MessagesSquare, name: 'Simulasi Wawancara', note: 'Latih jawaban sebelum hari H' },
-  { icon: Brain, name: 'Tes Minat & Bakat', note: 'Kenali arah karier Anda' },
   { icon: Calculator, name: 'Kalkulator Gaji', note: 'Perkirakan penghasilan bersih' },
+  { icon: FileText, name: 'CV Builder ATS', note: 'Susun CV yang mudah dibaca sistem' },
 ];
 
 export default function CareerToolsRail() {
