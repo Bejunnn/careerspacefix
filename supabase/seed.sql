@@ -64,8 +64,8 @@ insert into public.users (id, email, password_hash, role, full_name, company_id)
 on conflict do nothing;
 
 insert into public.candidate_profiles (id, user_id, full_name, phone, city, headline, availability_status, default_cv_url) values
-  ('61000000-0000-4000-8000-000000000001', '51000000-0000-4000-8000-000000000002', 'Budi Santoso', '081200000001', 'Jakarta', 'Frontend Developer', 'Siap bekerja', 'https://example.com/cv-budi.pdf'),
-  ('61000000-0000-4000-8000-000000000002', '51000000-0000-4000-8000-000000000003', 'Sari Lestari', '081200000002', 'Bandung', 'Product Designer', 'Terbuka untuk peluang', 'https://example.com/cv-sari.pdf')
+  ('61000000-0000-4000-8000-000000000001', '51000000-0000-4000-8000-000000000002', 'Budi Santoso', '081200000001', 'Jakarta', 'Frontend Developer', 'Aktif mencari', 'https://example.com/cv-budi.pdf'),
+  ('61000000-0000-4000-8000-000000000002', '51000000-0000-4000-8000-000000000003', 'Sari Lestari', '081200000002', 'Bandung', 'Product Designer', 'Terbuka untuk tawaran', 'https://example.com/cv-sari.pdf')
 on conflict do nothing;
 
 insert into public.candidate_skills (id, profile_id, skill_name) values

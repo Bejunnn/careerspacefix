@@ -64,7 +64,7 @@ async function saveCompany(req, res) {
   let id = req.user.company_id;
   if (id) unwrap(await db('companies').update(value).eq('id', id));
   else {
-    id = unwrap(await db('companies').insert(value).select('id').single()).id;
+    id = unwrap(await db('companies').insert({ ...value, is_verified: true }).select('id').single()).id;
     unwrap(await db('users').update({ company_id: id }).eq('id', req.user.id));
     req.user.company_id = id;
   }
@@ -166,7 +166,10 @@ async function setStatus(req, res) {
     );
   if (!found) throw httpError(404, 'Lamaran tidak ditemukan.');
   const changes = { status, hr_message: value.hr_message, hr_updated_at: new Date().toISOString() };
-  unwrap(await db('applications').update(changes).eq('id', req.params.id));
+  const updated = await db('applications').update(changes).eq('id', req.params.id);
+  // Lamaran lama tidak bisa diaktifkan lagi bila kandidat sudah melamar ulang
+  if (updated.error?.code === '23505') throw httpError(409, 'Kandidat sudah punya lamaran aktif lain pada lowongan ini.');
+  unwrap(updated);
   res.json({ data: { id: req.params.id, ...changes } });
 }
 

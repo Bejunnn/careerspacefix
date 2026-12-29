@@ -14,6 +14,8 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:5173';
 
 const app = express();
 app.disable('x-powered-by');
+// Di Vercel request lewat proxy: tanpa ini semua pengunjung terhitung satu IP
+if (process.env.VERCEL) app.set('trust proxy', 1);
 
 // --- Middleware ---
 app.use(cors({ origin: CORS_ORIGIN }));

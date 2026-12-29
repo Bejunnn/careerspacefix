@@ -3,7 +3,7 @@ import { Calculator, FileText } from 'lucide-react';
 import { focusRing } from './ui';
 
 const TOOLS = [
-  { icon: Calculator, name: 'Kalkulator Gaji', note: 'Perkirakan penghasilan bersih' },
+  { icon: Calculator, name: 'Kalkulator Gaji', note: 'Perkirakan gaji bruto' },
   { icon: FileText, name: 'CV Builder ATS', note: 'Susun CV yang mudah dibaca sistem' },
 ];
 

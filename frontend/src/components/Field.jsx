@@ -13,7 +13,7 @@ export default function Field({ label, hint, error, as: Control = 'input', class
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={help ? `${id}-help` : undefined}
-        className={`${inputClass} ${Control === 'textarea' ? '!h-24 py-2' : ''} ${error ? '!border-status-rejected' : ''}`}
+        className={`${inputClass} ${Control === 'textarea' ? '!h-24 py-2' : ''} ${props.readOnly ? '!bg-surface-subtle !text-secondary' : ''} ${error ? '!border-status-rejected' : ''}`}
         {...props}
       />
       {help && <p id={`${id}-help`} className={`mt-1 text-xs ${error ? 'text-status-rejected' : 'text-muted'}`}>{help}</p>}

@@ -35,7 +35,7 @@ export default function ToolsPage() {
       <header>
         <h1 className="text-2xl font-extrabold sm:text-3xl">Tools Persiapan Karier</h1>
         <p className="mt-2 max-w-2xl text-secondary">
-          Perkirakan penghasilan bersih dan susun CV yang mudah dibaca sistem sebelum melamar.
+          Perkirakan gaji bruto dan susun CV yang mudah dibaca sistem sebelum melamar.
         </p>
       </header>
 

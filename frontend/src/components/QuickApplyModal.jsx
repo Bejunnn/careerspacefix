@@ -9,13 +9,11 @@ import { safeHttpUrl } from '../lib/url';
 import Field from './Field';
 import { focusRing, primaryButton, secondaryButton } from './ui';
 
-const EMPTY = { applicant_name: '', applicant_email: '', cv_url: '', note_for_hr: '' };
+const EMPTY = { cv_url: '', note_for_hr: '' };
 
 // Validasi cepat di browser; backend tetap memvalidasi ulang
 function validate(values) {
   const errors = {};
-  if (values.applicant_name.trim().length < 2) errors.applicant_name = 'Nama minimal 2 karakter.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.applicant_email.trim())) errors.applicant_email = 'Format email tidak valid.';
   if (!safeHttpUrl(values.cv_url.trim())) errors.cv_url = 'Masukkan tautan CV yang diawali http:// atau https://.';
   return errors;
 }
@@ -25,7 +23,7 @@ export default function QuickApplyModal({ job, onClose }) {
   const detail = useFetch(`/jobs/${job.id}`);
   const { user } = useAuth();
   const location = useLocation();
-  const [values, setValues] = useState(() => ({ ...EMPTY, applicant_name: user?.full_name ?? '', applicant_email: user?.email ?? '' }));
+  const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [sending, setSending] = useState(false);
@@ -103,6 +101,8 @@ export default function QuickApplyModal({ job, onClose }) {
           <p className="text-sm text-secondary">Masuk dulu untuk mengirim lamaran dan memantau statusnya.</p>
           <Link to="/login" state={{ from: location }} className={`${primaryButton} mt-5`}>Masuk</Link>
         </div>
+      ) : user.role !== 'candidate' ? (
+        <p className="px-6 py-10 text-center text-sm text-secondary">Hanya akun kandidat yang dapat mengirim lamaran.</p>
       ) : sent ? (
         <div role="status" className="flex flex-col items-center px-6 py-10 text-center">
           <CheckCircle2 size={40} aria-hidden="true" className="text-status-open" />
@@ -138,8 +138,8 @@ export default function QuickApplyModal({ job, onClose }) {
             )}
           </section>
 
-          <Field {...field('applicant_name')} label="Nama lengkap" autoComplete="name" maxLength={100} required />
-          <Field {...field('applicant_email')} label="Email" type="email" autoComplete="email" maxLength={254} required />
+          <Field name="applicant_name" label="Nama lengkap" value={user.full_name ?? ''} error={errors.applicant_name} readOnly />
+          <Field name="applicant_email" label="Email" type="email" value={user.email ?? ''} error={errors.applicant_email} hint="Nama dan email mengikuti akun yang sedang login." readOnly />
           <Field {...field('cv_url')} label="Tautan CV" type="url" inputMode="url" placeholder="https://drive.google.com/…" hint="Google Drive, PDF, atau LinkedIn. Pastikan bisa dibuka oleh HR." maxLength={2048} required />
           <Field {...field('note_for_hr')} label="Catatan untuk HR (opsional)" as="textarea" maxLength={1000} />
 

@@ -41,3 +41,41 @@
     display: none;
   }
 }
+
+/* Unduh PDF: cetak hanya pratinjau CV */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  body.printing-cv {
+    background: #fff;
+  }
+
+  body.printing-cv * {
+    visibility: hidden;
+  }
+
+  /* Sembunyikan cabang yang tidak memuat CV agar tidak ada halaman kosong */
+  body.printing-cv *:not(:has(#cv-preview)):not(#cv-preview):not(#cv-preview *) {
+    display: none !important;
+  }
+
+  body.printing-cv *:has(#cv-preview) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+  }
+
+  body.printing-cv #cv-preview,
+  body.printing-cv #cv-preview * {
+    visibility: visible;
+  }
+
+  body.printing-cv #cv-preview {
+    border: 0;
+    padding: 0;
+  }
+}

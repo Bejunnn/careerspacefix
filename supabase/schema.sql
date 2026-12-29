@@ -45,7 +45,7 @@ create table if not exists public.companies (
   website_url text,
   short_description text,
   full_description text,
-  is_verified boolean not null default false
+  is_verified boolean not null default true
 );
 
 create table if not exists public.company_benefits (
@@ -104,9 +104,12 @@ create table if not exists public.saved_jobs (
   primary key (user_id, job_id)
 );
 
--- Satu email hanya bisa melamar satu kali per lowongan
-create unique index if not exists applications_job_email_key
-  on public.applications (job_id, lower(applicant_email));
+-- Satu email hanya boleh punya satu lamaran AKTIF per lowongan (yang ditolak boleh melamar ulang)
+-- Hapus index penuh versi lama (bila ada), pakai index parsial
+drop index if exists public.applications_job_email_key;
+create unique index if not exists applications_active_unique_idx
+  on public.applications (job_id, lower(applicant_email))
+  where status <> 'Ditolak';
 
 create index if not exists jobs_company_id_idx on public.jobs (company_id);
 create index if not exists applications_user_id_idx on public.applications (user_id);

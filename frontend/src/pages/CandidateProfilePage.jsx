@@ -32,7 +32,7 @@ export default function CandidateProfilePage() {
     if (profile.error) return <StateMessage type="error" message={profile.error.message} onRetry={profile.reload} />;
     if (!profile.data) return <StateMessage type="loading" message="Memuat profil…" />;
     if (active === 'cv') return <ResumeTab profile={profile.data} onChange={profile.reload} />;
-    if (active === 'pengaturan') return <SettingsTab email={profile.data.email} />;
+    if (active === 'pengaturan') return <SettingsTab />;
     return <OverviewTab profile={profile.data} />;
   };
 

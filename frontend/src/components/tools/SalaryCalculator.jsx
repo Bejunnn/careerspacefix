@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { addHistory } from '../../lib/storage';
 import { useFetch } from '../../hooks/useFetch';
 import { estimateSalary, groupByTitle, LEVELS, LOCATIONS, POSITIONS } from '../../lib/salary';
 import { withQuery } from '../../lib/url';
@@ -33,6 +35,18 @@ export default function SalaryCalculator() {
     default: 'angka contoh, bukan data lowongan',
   }[source];
 
+  const { user } = useAuth();
+  const touched = useRef(false); // nilai awal tidak dicatat, hanya pilihan pengguna
+  const summary = `${selectedPosition} · ${level.label} · ${location}: ${rupiah(mid)} (bruto)`;
+  const record = () => addHistory(user?.id, 'Kalkulator Gaji', summary);
+
+  // Tunggu pilihan berhenti berubah sebelum dicatat
+  useEffect(() => {
+    if (!touched.current || loading) return undefined;
+    const id = setTimeout(record, 800);
+    return () => clearTimeout(id);
+  }, [summary, loading, user?.id]);
+
   let basis;
   if (error) basis = 'Data lowongan gagal dimuat. Menampilkan angka contoh.';
   else if (!groups.length) basis = 'Belum ada lowongan aktif. Menampilkan angka contoh.';
@@ -44,7 +58,7 @@ export default function SalaryCalculator() {
 
   return (
     <div className="grid items-start gap-5 lg:grid-cols-2">
-      <form onSubmit={(event) => event.preventDefault()} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      <form onChange={() => { touched.current = true; }} onSubmit={(event) => event.preventDefault()} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
         <h2 className="text-lg font-bold">Estimasi Gaji Bulanan</h2>
         <p className="mt-1 text-sm text-secondary">
           Pilih bidang posisi, tingkat pengalaman, dan lokasi kerja untuk melihat referensi kisaran gaji bruto bulanan.
@@ -113,7 +127,9 @@ export default function SalaryCalculator() {
       </form>
 
       <section aria-label="Hasil estimasi" className="rounded-2xl bg-[#0f172a] p-5 text-white sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Referensi Pasar 2026</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          {source === 'jobs' ? 'Simulasi Estimasi Berdasarkan Lowongan Aktif' : 'Estimasi Simulasi'}
+        </p>
         <h2 className="mt-2 text-2xl font-bold">{loading ? 'Memuat data…' : selectedPosition}</h2>
         <p className="mt-1 text-sm text-slate-300">{level.label} · {location}</p>
 
@@ -133,13 +149,16 @@ export default function SalaryCalculator() {
         </div>
 
         <p className="mt-6 text-xs leading-relaxed text-slate-400">
-          Angka di atas merupakan acuan bruto bulanan untuk industri teknologi &amp; korporat digital Indonesia di luar bonus
-          tahunan maupun tunjangan saham.
+          Angka di atas adalah gaji bruto per bulan (sebelum potongan PPh 21 dan BPJS), di luar bonus dan tunjangan saham.
+          Pengali tingkat pengalaman dan lokasi bersifat simulasi, bukan hasil survei gaji.
         </p>
 
         <button
           type="button"
-          onClick={() => navigate(withQuery('/lowongan', { q: selectedPosition }))}
+          onClick={() => {
+            record();
+            navigate(withQuery('/lowongan', { q: selectedPosition }));
+          }}
           disabled={loading}
           className={`mt-5 flex h-11 w-full items-center justify-center rounded-xl bg-[#2554e8] text-sm font-semibold text-white transition-colors hover:bg-[#1d44c4] ${focusRing} focus-visible:outline-white`}
         >
