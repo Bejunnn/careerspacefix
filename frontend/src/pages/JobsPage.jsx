@@ -14,7 +14,7 @@ export default function JobsPage() {
   // Filter disimpan di URL agar bisa dibagikan dan mengikuti tombol back
   const [params, setParams] = useSearchParams();
   const filters = {
-    search: params.get('search') ?? '',
+    search: params.get('search') ?? params.get('q') ?? '', // ?q= dipakai tautan dari halaman Tools
     city: params.get('city') ?? '',
     work_model: params.get('work_model') ?? '',
     company_id: params.get('company_id') ?? '',
@@ -24,6 +24,7 @@ export default function JobsPage() {
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
+        if (key === 'search') next.delete('q');
         if (value) next.set(key, value);
         else next.delete(key);
         return next;

@@ -9,9 +9,9 @@ import CompaniesPage from './pages/CompaniesPage';
 import CandidateProfilePage from './pages/CandidateProfilePage';
 import JobsPage from './pages/JobsPage';
 import PlaceholderPage from './pages/PlaceholderPage';
+import ToolsPage from './pages/ToolsPage';
 
 const PAGES = [
-  { path: 'tools', title: 'Tools', description: 'CV Builder ATS, Simulasi Wawancara, Tes Minat & Bakat, dan Kalkulator Gaji.' },
   { path: 'tips-karir', title: 'Tips Karir', description: 'Artikel dan panduan karier.' },
 ];
 
@@ -23,6 +23,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="perusahaan" element={<CompaniesPage />} />
           <Route path="lowongan" element={<JobsPage />} />
+          <Route path="tools" element={<ToolsPage />} />
           <Route path="profil" element={<ProtectedRoute><CandidateProfilePage /></ProtectedRoute>} />
           <Route
             path="admin-hr"

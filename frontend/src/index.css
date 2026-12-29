@@ -29,3 +29,15 @@
     @apply font-mono tabular-nums;
   }
 }
+
+@layer utilities {
+  /* Tetap bisa digeser, tanpa menampilkan scrollbar */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
