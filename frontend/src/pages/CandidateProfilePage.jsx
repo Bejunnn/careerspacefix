@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Bookmark, ClipboardList, FileUser, History, LayoutDashboard, Settings } from 'lucide-react';
+import { Bookmark, Briefcase, FileUser, History, LayoutGrid, Settings } from 'lucide-react';
+import FloatingTabPill from '../components/FloatingTabPill';
 import ApplicationsTab from '../components/profile/ApplicationsTab';
 import OverviewTab from '../components/profile/OverviewTab';
 import ResumeTab from '../components/profile/ResumeTab';
@@ -11,9 +11,9 @@ import StateMessage from '../components/StateMessage';
 import { useFetch } from '../hooks/useFetch';
 
 const TABS = [
-  { id: 'ringkasan', label: 'Ringkasan Profil', icon: LayoutDashboard },
+  { id: 'ringkasan', label: 'Ringkasan Profil', icon: LayoutGrid },
   { id: 'cv', label: 'Kelola CV & Pengalaman', icon: FileUser },
-  { id: 'status', label: 'Status Lamaran', icon: ClipboardList },
+  { id: 'status', label: 'Status Lamaran', icon: Briefcase },
   { id: 'tersimpan', label: 'Tersimpan', icon: Bookmark },
   { id: 'riwayat', label: 'Riwayat Tools', icon: History },
   { id: 'pengaturan', label: 'Pengaturan Akun', icon: Settings },
@@ -23,13 +23,6 @@ export default function CandidateProfilePage() {
   const [params] = useSearchParams();
   const active = TABS.find((tab) => tab.id === params.get('tab'))?.id ?? 'ringkasan';
   const profile = useFetch('/profile');
-  const activeRef = useRef(null);
-
-  // Di mobile, pastikan tab aktif terlihat di baris yang bisa digeser
-  useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [active]);
-
   const renderTab = () => {
     if (active === 'status') return <ApplicationsTab />;
     if (active === 'tersimpan') return <SavedTab />;
@@ -44,13 +37,13 @@ export default function CandidateProfilePage() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 pb-24 lg:pb-16">
       <h1 className="text-2xl font-extrabold sm:text-3xl">Profil</h1>
       <div className="grid gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
-        <nav aria-label="Menu profil" className="min-w-0 rounded-xl border bg-surface-card p-1.5 lg:sticky lg:top-20">
-          <ul className="flex gap-1 overflow-x-auto lg:flex-col">
+        <nav aria-label="Menu profil" className="hidden min-w-0 rounded-xl border bg-surface-card p-1.5 lg:sticky lg:top-20 lg:block">
+          <ul className="flex flex-col gap-1">
             {TABS.map(({ id, label, icon: Icon }) => (
-              <li key={id} ref={active === id ? activeRef : null} className="shrink-0">
+              <li key={id}>
                 <Link
                   to={`/profil?tab=${id}`}
                   aria-current={active === id ? 'page' : undefined}
@@ -67,6 +60,11 @@ export default function CandidateProfilePage() {
         </nav>
         <div className="min-w-0">{renderTab()}</div>
       </div>
+      <FloatingTabPill
+        label="Menu profil"
+        items={TABS.map((tab) => ({ ...tab, to: `/profil?tab=${tab.id}` }))}
+        activeId={active}
+      />
     </div>
   );
 }

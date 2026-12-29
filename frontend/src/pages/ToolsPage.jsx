@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Calculator, Compass, FileText, MessageSquare } from 'lucide-react';
+import FloatingTabPill from '../components/FloatingTabPill';
 import SalaryCalculator from '../components/tools/SalaryCalculator';
 import { focusRing } from '../components/ui';
 
@@ -15,11 +16,6 @@ export default function ToolsPage() {
   const [activeId, setActiveId] = useState(TABS[0].id);
   const buttons = useRef({});
 
-  const select = (id) => {
-    setActiveId(id);
-    buttons.current[id].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  };
-
   // Navigasi keyboard standar untuk tab: panah kiri/kanan, Home, End
   const handleKeyDown = (event) => {
     const index = TABS.findIndex((tab) => tab.id === activeId);
@@ -31,12 +27,12 @@ export default function ToolsPage() {
     }[event.key];
     if (target === undefined) return;
     event.preventDefault();
-    select(TABS[target].id);
+    setActiveId(TABS[target].id);
     buttons.current[TABS[target].id].focus();
   };
 
   return (
-    <div>
+    <div className="pb-24 lg:pb-16">
       <header>
         <h1 className="text-2xl font-extrabold sm:text-3xl">Tools Persiapan Karier</h1>
         <p className="mt-2 max-w-2xl text-secondary">
@@ -45,12 +41,12 @@ export default function ToolsPage() {
         </p>
       </header>
 
-      {/* top-[76px] = header fixed (64px) + jarak 12px (top-3) */}
+      {/* Desktop (lg ke atas) */}
       <div
         role="tablist"
         aria-label="Tools persiapan karier"
         onKeyDown={handleKeyDown}
-        className="no-scrollbar sticky top-[76px] z-30 mt-6 flex gap-1 overflow-x-auto rounded-full border border-slate-200 bg-white/95 p-1.5 shadow-md shadow-slate-900/5 backdrop-blur-md md:static md:flex-wrap md:gap-2 md:overflow-visible md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none"
+        className="mt-6 hidden lg:flex lg:flex-wrap lg:gap-3"
       >
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = id === activeId;
@@ -64,11 +60,11 @@ export default function ToolsPage() {
               aria-selected={active}
               aria-controls={`panel-${id}`}
               tabIndex={active ? 0 : -1}
-              onClick={() => select(id)}
-              className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors md:rounded-xl md:border ${focusRing} focus-visible:-outline-offset-2 ${
+              onClick={() => setActiveId(id)}
+              className={`inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 text-sm font-semibold transition-colors ${focusRing} focus-visible:-outline-offset-2 ${
                 active
-                  ? 'bg-[#2554e8] text-white md:border-[#2554e8]'
-                  : 'bg-white text-secondary hover:text-ink md:border-slate-200 md:hover:bg-slate-50'
+                  ? 'border-[#2554e8] bg-[#2554e8] text-white'
+                  : 'border-slate-200 bg-white text-secondary hover:bg-slate-50 hover:text-ink'
               }`}
             >
               <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
@@ -88,6 +84,9 @@ export default function ToolsPage() {
           )}
         </div>
       ))}
+
+      {/* Mobile & tablet (< lg) */}
+      <FloatingTabPill label="Tools persiapan karier" items={TABS} activeId={activeId} onSelect={setActiveId} />
     </div>
   );
 }
