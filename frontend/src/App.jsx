@@ -1,6 +1,7 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
+import SessionRedirect from './components/SessionRedirect';
 import AdminHrPage from './pages/AdminHrPage';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -15,6 +16,7 @@ import TipsKarirPage from './pages/TipsKarirPage';
 export default function App() {
   return (
     <BrowserRouter>
+      <SessionRedirect />
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />

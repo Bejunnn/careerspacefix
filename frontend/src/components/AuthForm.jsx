@@ -7,7 +7,7 @@ import { primaryButton } from './ui';
 /** Kartu bersama halaman masuk & daftar. */
 export default function AuthForm({ title, subtitle, initial, submit, submitLabel, busyLabel, alt, children }) {
   const { user } = useAuth();
-  const { state } = useLocation();
+  const { state, pathname } = useLocation();
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
@@ -52,6 +52,11 @@ export default function AuthForm({ title, subtitle, initial, submit, submitLabel
       <div className="rounded-2xl border bg-surface-card p-6 sm:p-8">
         <h1 className="text-2xl font-extrabold">{title}</h1>
         <p className="mt-1 text-sm text-secondary">{subtitle}</p>
+        {pathname === '/login' && state?.message && (
+          <p role="alert" className="mt-4 rounded-lg border border-amber-200 bg-status-interview-bg px-3 py-2 text-sm text-status-interview">
+            {state.message}
+          </p>
+        )}
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           {children({ field, values, onChange })}
           {message && (

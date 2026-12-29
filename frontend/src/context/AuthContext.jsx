@@ -1,7 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, TOKEN_KEY } from '../lib/api';
+import {
+  clearSession, expireSession, isHiddenTooLong, markHidden,
+  EXPIRED_KEY, HIDDEN_KEY, USER_KEY,
+} from '../lib/session';
 
-const USER_KEY = 'careerspace.user';
+// Dicek sekali sebelum render: tab/browser yang ditutup terlalu lama tidak dipulihkan
+const expiredOnLoad = isHiddenTooLong();
+if (expiredOnLoad) expireSession();
+
 const AuthContext = createContext(null);
 
 function readUser() {
@@ -17,17 +24,51 @@ export function AuthProvider({ children }) {
   // Selama token tersimpan belum dicek ke server, route terproteksi menunggu
   const [checking, setChecking] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
 
+  // true = sesi baru saja berakhir dan pengguna perlu diarahkan ke /login
+  const [sessionEnded, setSessionEnded] = useState(expiredOnLoad);
+
   const save = useCallback((next, token) => {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    if (next) localStorage.setItem(USER_KEY, JSON.stringify(next));
-    else {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
+    if (token) {
+      // Login baru: buang sisa sesi sebelumnya
+      localStorage.removeItem(HIDDEN_KEY);
+      localStorage.removeItem(EXPIRED_KEY);
+      localStorage.setItem(TOKEN_KEY, token);
+      setSessionEnded(false);
     }
+    if (next) localStorage.setItem(USER_KEY, JSON.stringify(next));
+    else clearSession();
     setUser(next);
   }, []);
 
   const logout = useCallback(() => save(null), [save]);
+
+  const expire = useCallback(() => {
+    localStorage.setItem(EXPIRED_KEY, '1'); // ditulis dulu agar tab lain ikut tahu
+    logout();
+    setSessionEnded(true);
+  }, [logout]);
+
+  useEffect(() => {
+    const check = () => {
+      if (isHiddenTooLong()) expire();
+      else localStorage.removeItem(HIDDEN_KEY);
+    };
+    const onVisibility = () => (document.visibilityState === 'hidden' ? markHidden() : check());
+    // Jendela CareerSpace lain disembunyikan, tetapi yang ini masih terlihat: pengguna belum pergi
+    const onStorage = ({ key, newValue }) => {
+      if (key === HIDDEN_KEY && newValue && document.visibilityState === 'visible') {
+        localStorage.removeItem(HIDDEN_KEY);
+      }
+    };
+
+    if (document.visibilityState === 'visible') check();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [expire]);
 
   useEffect(() => {
     if (localStorage.getItem(TOKEN_KEY)) {
@@ -37,14 +78,21 @@ export function AuthProvider({ children }) {
         .catch(() => {}) // 401 ditangani lewat auth:expired
         .finally(() => setChecking(false));
     }
-    const sync = () => setUser(readUser()); // login/logout di tab lain
-    window.addEventListener('auth:expired', logout);
+    // login/logout di tab lain; key lain (mis. lastHiddenAt) diabaikan agar form tidak ter-render ulang
+    const sync = ({ key }) => {
+      if (key !== null && key !== TOKEN_KEY && key !== USER_KEY) return;
+      const next = readUser();
+      setUser(next);
+      if (next) setSessionEnded(false);
+      else if (localStorage.getItem(EXPIRED_KEY)) setSessionEnded(true);
+    };
+    window.addEventListener('auth:expired', expire);
     window.addEventListener('storage', sync);
     return () => {
-      window.removeEventListener('auth:expired', logout);
+      window.removeEventListener('auth:expired', expire);
       window.removeEventListener('storage', sync);
     };
-  }, [save, logout]);
+  }, [save, expire]);
 
   const authenticate = async (path, values) => {
     const { data } = await api.post(path, values);
@@ -55,6 +103,8 @@ export function AuthProvider({ children }) {
     user,
     checking,
     logout,
+    sessionEnded,
+    setSessionEnded,
     login: (values) => authenticate('/auth/login', values),
     register: (values) => authenticate('/auth/register', values),
   };
